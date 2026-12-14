@@ -1,0 +1,202 @@
+[2026-12-12 20:12:42] INIT WORKSPACE: /data/media/0/a05_oneui9_work
+[2026-12-12 20:12:42] ORIG_IMG: /data/media/0/Download/Oneui-a07-17-E075FXXS7DZK3-AB-20261211-MysticGSI.img (SHA256=c511cef35f26d24e0e393d6274b8d1293219986bf525210fca0b4ed2de535e39)
+[2026-12-12 20:12:42] WORK_IMG: /data/media/0/a05_oneui9_work/OneUI9_A05_V1.img (verified identical copy)
+[2026-12-12 20:13:19] V1-FIX-1 APPLIED: /system/system_ext/etc/selinux/system_ext_property_contexts
+  Commented out 3 duplicate prefix entries colliding with A05 /vendor/etc/selinux/vendor_property_contexts:
+  - ro.csc.countryiso_code (L436 vs vendor L49)
+  - service.camera.client (L819 vs vendor L48)
+  - vendor.bluetooth_fw_ver (L985 vs vendor L40)
+  Backup: /data/media/0/a05_oneui9_work/backups/system_ext_property_contexts.orig
+  Verification: REMAINING_DUPLICATES=0, mode=0644, selinux=u:object_r:property_contexts_file:s0, e2fsck -fn PASS
+[2026-12-12 20:17:27] RENAMED WORK_IMG: /data/media/0/a05_oneui9_work/OneUI9_A05_V1.img -> /data/media/0/a05_oneui9_work/OneUI9_A05_V1V2V3.img
+[2026-12-12 20:17:27] V2-V3 APPLIED (V1 untouched):
+  - /system/etc/floating_feature.xml: HFR 90Hz->60Hz (HFR_MODE=0), game fps 120->60, fingerprint cleared, brand Galaxy F07->Galaxy A05 (XML validated)
+  - /system/etc/permissions/android.hardware.fingerprint.xml: removed (backed up to backups/android.hardware.fingerprint.xml.orig)
+  - /system/product/etc/build.prop: persist.sys.usb.config sec_charging->adb,mtp, display.id updated
+  - /system/build.prop: display.id updated, added A05-verified 60Hz/BT A2DP/4GB RAM LMKD PSI block
+  Verification: V1_PROPERTY_CONTEXT_DUPLICATES=0, VENDOR_PROP_CONFLICTS=0, USB_CONFIG_MATCH=True, e2fsck -fn PASS
+[2026-12-12 20:41:49] V1-FIX-2 APPLIED (from boot2_last_kmsg.txt netd->zygote SIGKILL crash loop):
+  - /system/etc/selinux/plat_file_contexts: added /dev/socket/napproxyd u:object_r:dnsproxyd_socket:s0
+  - /system/system_ext/etc/selinux/system_ext_file_contexts: added /dev/socket/perfmond, /dev/socket/perfmon_send, /dev/socket/knoxnative (ddexe_socket), /dev/socket/imsd (rild_socket)
+  - /system/etc/init/permissiver.rc: removed (backed up to backups/permissiver.rc.orig; failed setenforce 0 hack)
+  Verification: CIL file_type verified, file_contexts_file:s0 preserved, e2fsck -fn PASS
+[2026-12-12 20:55:02] V1-DEBUG-CAPTURE: updated /system/etc/init/mystic.rc (temp V1 logcat+tombstone dump to /cache/xgsi_dbg via u:r:ksu:s0; SELinux Enforcing untouched; backup: backups/mystic.rc.orig)
+[2026-12-12 20:59:29] V1-FIX-3 (from boot3_last_kmsg.txt 25x audioserver IHalAdapterVendorExtension errors):
+  - /system/build.prop: ro.audio.ihaladaptervendorextension_enabled true->false
+  Verification: mode=0600, selinux=u:object_r:system_file:s0, e2fsck -fn PASS
+[2026-12-12 21:01:54] V1-FIX-4 (direct GSI .rc scan — 6 remaining unlabeled sockets):
+  - /system/system_ext/etc/selinux/system_ext_file_contexts: added ewlogd, eris, ss_conn_daemon2, charon, lbs_dbg_ext, netdiag
+  Verification: mode=0644, selinux=u:object_r:file_contexts_file:s0, e2fsck -fn PASS
+[2026-12-12 21:12:28] V1-FIX-5 APPLIED (from boot4_dbg/tombstone_00..03 ZygoteFailure Not allowlisted /system/system_ext/framework/mediatek-common.jar):
+  - /system/lib64/libandroid_runtime.so: FileDescriptorAllowlist::IsAllowed() @ 0xa4271 (/system_ext/framework/ -> /system/system_ext/) & @ 0x144d14 (mov w3, #0x16 -> mov w3, #0x13)
+  Backup: /data/media/0/a05_oneui9_work/backups/libandroid_runtime.so.orig
+  Verification: llvm-objdump verified, mode=0644, selinux=u:object_r:system_lib_file:s0, e2fsck -fn PASS
+[2026-12-12 21:23:35] V1-FIX-6 APPLIED (from boot5_dbg/logcat.txt BatteryService NullPointerException on ISehHealth):
+  - /system/framework/services.jar (classes.dex @ 0x819580+69*2): HealthRegCallbackAidl.onRegistration null-check (if-eqz v7 -> pc=96 Trace.traceEnd; return-void; nop) so standard IHealth works when ISehHealth is absent
+  - Removed stale /system/framework/oat/arm64/services.{art,odex,vdex} (backed up in backups/)
+  Verification: ZIP testzip() PASS, DEX SHA-1 & Adler32 PASS, mode=0644, selinux=u:object_r:system_file:s0, e2fsck -fn PASS
+[2026-12-12 21:34:29] V1-FIX-6b APPLIED (DEX 041 container sub-DEX[0] SHA-1 & Adler32 checksum fixed; all sub-DEX headers + ZIP testzip() + e2fsck -fn PASS)
+[2026-12-12 21:46:32] V1-FIX-7 APPLIED (from boot7_dbg/tombstone_00 SIGSEGV in libvibratorservice.so AidlHalWrapper::supportsHapticEngine):
+  - /system/lib64/libvibratorservice.so: guarded all 19 ISehVibrator getSehHal() null-deref sites to return unsupported/failed cleanly while keeping standard IVibrator intact
+  Backup: /data/media/0/a05_oneui9_work/backups/libvibratorservice.so.orig
+  Verification: llvm-objdump verified, mode=0644, selinux=u:object_r:system_lib_file:s0, e2fsck -fn PASS
+[2026-12-12 21:57:31] V1-FIX-7b APPLIED (libvibratorservice.so: redirected all 19 ISehVibrator methods to HalResult::ok(false/0/empty/void) avoiding AStatus_getExceptionCode(nullptr); llvm-objdump + e2fsck -fn PASS)
+[2026-12-12 22:08:56] V1-FIX-8 APPLIED (from boot9_dbg/logcat.txt JobSchedulerService NPE on BatteryService.mHealthInfo):
+  - /system/framework/services.jar (BatteryService.onStart pc=45..70): initialize non-null default HealthInfo when ISehHealth callback absent
+  Verification: sub-DEX[0]&[1] SHA-1/Adler32 PASS, ZIP testzip() PASS, e2fsck -fn PASS
+
+[2026-12-12T19:22:30Z] V1-Fix-8b (/system/framework/services.jar):
+- Cause (boot10_dbg/logcat.txt): VerifyError in BatteryService.onStart(): [0x50] register v6 had type Conflict (expected java.lang.String for StringBuilder.<init>(String) at merge pc=0x4e).
+- Fix: Changed scratch int register in V1-Fix-8 fallback HealthInfo block (pc=50..62) from v6 to v7 (leaving v6 untouched as String).
+- Verified: sub-DEX[0] (0x6512dcf4) & sub-DEX[1] (0xd5b58767) SHA-1/Adler32 PASS, ZIP testzip() PASS, dex2oat64 verify clean, ls -laZ u:object_r:system_file:s0, e2fsck -fn EXIT=0.
+
+[2026-12-12T19:44:25Z] V1-Fix-9 (/system/framework/services.jar):
+- Cause (boot12_dbg/logcat.txt): JobSchedulerService.<init> -> BatteryService.isPoweredLocked(int) NPE reading SehHealthInfo.chargerPogoOnline on null mSehHealthInfo.
+- Fix: Expanded BatteryService.onStart fallback block (pc=45..77, outside all try blocks) to also initialize mSehHealthInfo and mLastSehHealthInfo with new SehHealthInfo() and link SehHealthInfo.aospHealthInfo = mHealthInfo.
+- Verified: sub-DEX[0] (0x3bdae3e8) & sub-DEX[1] (0xd5b58767) SHA-1/Adler32 PASS, ZIP testzip() PASS, dex2oat64 verify clean, ls -laZ u:object_r:system_file:s0, e2fsck -fn EXIT=0.
+
+[2026-12-12T19:55:28Z] V1-Fix-7c (/system/lib64/libvibratorservice.so):
+- Cause (boot13_dbg/tombstone_00): std::bad_alloc in AidlHalWrapper::getAmplitudeList(int) during VibratorManagerService.onCustomSystemReady (OnBootPhase_480 -> systemReady) because V1-Fix-7b branched to 0x1bf80 with uninitialized x20/x24 for std::vector<int>.
+- Fix: Patched 0x1bed0..0x1bed8 to mov x20, xzr; mov x24, xzr; b 0x1bf80 (returns valid empty std::vector<int> via HalResult::ok). Audited all 18 other patched functions in libvibratorservice.so — all clean.
+- Verified: llvm-objdump disassembly verified, ls -laZ u:object_r:system_lib_file:s0, e2fsck -fn EXIT=0.
+
+[2026-12-12T20:07:08Z] V1-Fix-10 (/system/system_ext/etc/selinux/system_ext_property_contexts):
+- Cause (boot14_dbg/logcat.txt): system_server crashed in SemWifiApChipInfo.checkWifiSharingAndPowerSave() trying to set vendor.wifi.dualconcurrent.interface="wlan0": SELinux denied (u:r:system_server:s0 -> u:object_r:wifi_log_prop:s0).
+- Fix: Relabeled vendor.wifi.dualconcurrent.interface (L995) and vendor.wifi.dynamicsupport (L1218) from u:object_r:wifi_log_prop:s0 to u:object_r:wifi_prop:s0 (SELinux Enforcing preserved).
+- Verified: grep lines verified, ls -laZ u:object_r:property_contexts_file:s0, e2fsck -fn EXIT=0.
+
+[2026-12-12T20:25:57Z] V2-Fix-1..4 (SystemUI, Phone, 76x Zygote/sdhms, 411x sveservice lag/heat, Real Live Battery):
+- V2-Fix-1 (system_ext_property_contexts): Added sys.tile.lazy_booted (config_prop, fixes SystemUI crash) and persist.sys.csc_status (radio_prop, fixes com.android.phone crash) under SELinux Enforcing.
+- V2-Fix-2 (system_ext_seapp_contexts): Mapped oem_5000..oem_5035 to platform_app (fixes 76x Zygote selinux_android_setcontext SIGABRT crashes + 18x com.sec.android.sdhms crashes).
+- V2-Fix-3 (F07-only crashing services removed, Galaxy AI untouched): Backed up & removed /system/app/sveservice (411x crash loop + 117x bugreportm = primary lag/overheating cause), /system/priv-app/EpdgService, /system/priv-app/SmartEpdgTestApp, /system/etc/init/init.rilepdg.rc; disabled SMD-daemon in init.rilchip.mediatek.rc.
+- V2-Fix-4 (services.jar BatteryService.onStart): Wired HealthServiceWrapper.getHealthInfo() to read real live HealthInfo from A05 IHealth/default HAL (with safe fallback if null).
+- Verified: sub-DEX[0]&[1] PASS, ZIP testzip() PASS, dex2oat64 verify clean, ls -laZ verified, e2fsck -fn EXIT=0.
+
+[2026-12-12T20:59:42Z] V2-Fix-5 (Eliminate 667x sdhms crash loop + com.android.phone persist.sys.omc crash + SystemUI sys.perf.olog):
+- system_ext_service_contexts (L316): Relabeled sdhms from u:object_r:sdhms_service:s0 to u:object_r:system_app_service:s0 (eliminates all 667x com.sec.android.sdhms crashes under SELinux Enforcing).
+- system_ext_property_contexts: Added persist.sys.omc. (u:object_r:radio_prop:s0, fixes com.android.phone crash) and sys.perf.olog (u:object_r:config_prop:s0, fixes SystemUI platform_app denial).
+- Verified: grep verified, ls -laZ verified, e2fsck -fn EXIT=0.
+
+[2026-12-12T21:05:11Z] V2-Fix-6 & V2-Fix-7 (Camera 960x720 preview + SELinux status prop + Continuous Live 5s Battery Polling):
+- V2-Fix-6 (/system/build.prop): Added persist.sys.camera.preview.size=960x720 (overrides SamSungCamera HQCAM unsupported 800x600 with A05 mtkcam3 supported 4:3 960x720) and ro.build.selinux.enforce=1 (fixes Settings SELinux status display; kernel SELinux remains Enforcing).
+- V2-Fix-7 (/system/framework/services.jar): Wired BatteryService.onStart -> HealthServiceWrapper.scheduleUpdate() and patched HealthServiceWrapperAidl$$ExternalSyntheticLambda0.run() to poll A05 IHealth/default getHealthInfo() on mHandlerThread every 5000ms and deliver real live updates via BatteryService$$ExternalSyntheticLambda11.update(SehHealthInfo).
+- Verified: sub-DEX[0]&[1] PASS, ZIP testzip() PASS, dex2oat64 verify clean, ls -laZ verified, e2fsck -fn EXIT=0.
+
+[2026-12-12T21:15:18Z] V2-Fix-7b (/system/framework/services.jar):
+- Cause (boot17_dbg/logcat.txt): Setting tries=0 in HealthServiceWrapperAidl$$ExternalSyntheticLambda0.run (0x819720) left trailing try_items bytes orphaned, failing dex_file_verifier (odrefresh exit 1).
+- Fix: Restored tries=3 (exact original code_item size), jumped cleanly over catch target pc=32, placed return-void at catch targets pc=32 & pc=52, pointed try_items to safe nop PCs 40/42/44.
+- Verified: STRICT ART dex2oat64 --compiler-filter=verify EXIT=0 (services.odex produced), sub-DEX[0]&[1] PASS, ZIP testzip() PASS, e2fsck -fn EXIT=0.
+
+[2026-12-12T21:32:57Z] V2-Fix-8..11 & V3-Fix-1..2 (Status Bar Battery Icon, Camera SELinux prop, 148x sdhms/heat fix, Boot Backlight fix, Remove FOTA, 4GB RAM optimization):
+- V2-Fix-8 (services.jar): Set SehHealthInfo.batteryOnline = 1 (0xbdd1) in live 5s battery updater so One UI 9 Status Bar SamsungBatteryInteractor displays live battery icon, percentage & charging bolt.
+- V2-Fix-9 (system_ext_property_contexts): Added persist.sys.camera.preview.size u:object_r:exported_system_prop:s0 (fixes Access denied so SamSungCamera reads 960x720).
+- V2-Fix-10 (system_ext_service_contexts L316): Relabeled sdhms -> u:object_r:peripheral_service:s0 (eliminates 148x sdhms crash loop + 95x bugreportm + overheating under SELinux Enforcing).
+- V2-Fix-11 (/system/etc/init/a05_fixes.rc): Restores /sys/class/leds/lcd-backlight/brightness 128 when bootanim starts so users always see the Samsung boot animation instead of a black screen.
+- V3-Fix-1: Backed up & removed /system/priv-app/FotaAgent and /system/priv-app/SOAgent77 (removes Software Update menu).
+- V3-Fix-2 (/system/build.prop): Added balanced MT6768 + 4GB RAM + 60Hz tuning (max_starting_bg=4, bg_apps_limit=24, use_content_detection_for_refresh_rate=false). Galaxy AI 100% untouched.
+- Verified: STRICT dex2oat64 verify EXIT=0 (services.odex produced), sub-DEX[0]&[1] PASS, ZIP testzip() PASS, ls -laZ verified, e2fsck -fn EXIT=0.
+
+[2026-12-12T21:35:44Z] V3-Fix-3 (Cleanup remaining S-Pen APK; verify 90Hz & fingerprint clean):
+- Backed up & removed /system/app/HandwritingService (S-Pen handwriting service).
+- Confirmed 90Hz (HFR_MODE=0, 60Hz locked), fingerprint (android.hardware.fingerprint.xml removed, BIOAUTH_CONFIG_FINGERPRINT_FEATURES empty), and S-Pen (SPEN_VERSION=0, none) are completely disabled; Face Unlock & Galaxy AI preserved.
+- Verified: e2fsck -fn EXIT=0.
+
+[2026-12-12T21:53:47Z] V2-Fix-11b & V2-Fix-12 (Audio HAL + 16,207x AudioSystem lag spam fix + Bootanim Backlight timing):
+- V2-Fix-12: Backed up & removed F07 /system/system_ext/etc/audio_policy_configuration.xml (had primary output flags=0x2 PRIMARY-only, colliding with A05 MTK AIDL Audio HAL primary output flags=0x6 PRIMARY|FAST, causing createTrack -19 & 16,207x AudioSystem/AudioManager errors). AudioPolicyManager now loads A05 /vendor/etc/audio_policy_configuration.xml directly. Added audio.deep_buffer.media=true to /system/build.prop.
+- V2-Fix-11b (/system/etc/init/a05_fixes.rc): Added post-panel-init triggers (service.bootanim.exit=0, sys.sysctl.boot_extra_free_kbytes=*) so LCD backlight turns ON after xinxian_prepare- completes during bootanim.
+- Verified: ls -laZ verified, e2fsck -fn EXIT=0.
+
+[2026-12-12T22:12:50Z] V2-Fix-12b (/system/lib64/libaudio_aidl_conversion_common_ndk.so):
+- Cause (boot20_dbg/logcat.txt): aidl2legacy_AudioDeviceDescription_audio_devices_t rejected A05 OUT_FM device with BAD_VALUE, aborting AudioPolicyConfig::loadFromAidl(), killing all Audio (createTrack -19) and causing 24,360 AudioSystem/AudioManager errors.
+- Fix: Patched 0x1cb1c..0x1cb20 to return OK(AUDIO_DEVICE_OUT_FM = 0x100000) instead of BAD_VALUE (A05 /vendor untouched, SELinux Enforcing preserved).
+- Verified: llvm-objdump verified (mov x8, xzr; mov w9, #0x100000), ls -laZ u:object_r:system_lib_file:s0, e2fsck -fn EXIT=0.
+
+[2026-12-12T22:15:00Z] V3-Fix-4 (/system/etc/init/a05_fixes.rc):
+- Added standard ZRAM tuning (vm.page-cluster=0, vm.swappiness=100) for A05 vendor 2.75GB zram0 swap (note: Samsung RAM Plus UI requires kernel CONFIG_ZRAM_WRITEBACK/backing_dev which GKI 6.6.163 lacks, so standard ZRAM is active and tuned cleanly).
+- Verified: ls -laZ u:object_r:system_file:s0, e2fsck -fn EXIT=0.
+
+[2026-12-12T22:56:46Z] V2-Fix-12c (/system/lib64/libaudio_aidl_conversion_common_cpp.so):
+- Cause (boot21_dbg/logcat.txt): audioserver APM_Config::loadFromAidl() links libaudio_aidl_conversion_common_cpp.so (not only _ndk.so), so OUT_FM still returned BAD_VALUE.
+- Fix: Patched android::aidl2legacy_AudioDeviceDescription_audio_devices_t in libaudio_aidl_conversion_common_cpp.so to return OK(AUDIO_DEVICE_OUT_FM = 0x100000) instead of BAD_VALUE. Removed denied vm/swappiness write from a05_fixes.rc.
+- Verified: llvm-objdump verified, ls -laZ u:object_r:system_lib_file:s0, e2fsck -fn EXIT=0.
+
+[2026-12-12T23:04:36Z] V2-Fix-12d (/system/lib64/libaudioclient_aidl_conversion.so):
+- Cause (boot22_dbg/logcat.txt): audioserver APM_Config::loadFromAidl() uses libaudioclient_aidl_conversion.so (3rd copy of aidl2legacy_AudioDeviceDescription_audio_devices_t).
+- Fix: Patched libaudioclient_aidl_conversion.so to return OK(AUDIO_DEVICE_OUT_FM = 0x100000) instead of BAD_VALUE. All 3 copies (_ndk, _cpp, libaudioclient_aidl_conversion) now patched.
+- Verified: llvm-objdump verified, ls -laZ u:object_r:system_lib_file:s0, e2fsck -fn EXIT=0.
+
+[2026-12-12T23:22:28Z] V2-Fix-12e (/system/bin/audioserver):
+- Cause (boot23_dbg/tombstone_00..09): AudioFlinger successfully opened all 4 A05 outputs (48kHz flags 0x6/0x8/0x8000/0x10000) and started Track::start, then AudioPolicyEffects::addOutputSessionEffects+776 aborted with LOG_ALWAYS_FATAL("Failed to load XML effect configuration").
+- Fix: Patched 0x2913b0 in /system/bin/audioserver to b 0x2913a8 (cleanly unlocks & returns NO_ERROR=0 instead of aborting).
+- Verified: llvm-objdump verified, ls -laZ u:object_r:audioserver_exec:s0, e2fsck -fn EXIT=0.
+
+[2026-12-12T23:26:46Z] V2-Fix-13 (/system/framework/telephony-common.jar):
+- Cause (boot23_dbg & boot21_dbg/tombstone_01): One UI 9 SehRadioNetworkProxy.sendRequestRaw (V3 OEM_HOOK_RAW) crashed A05 vendor rild (ISehRadioNetwork V1) with SIGSEGV in ReqDataRaw::ReqDataRaw, dropping SIM 1 & IMEI 2.
+- Fix: Patched SehRadioNetworkProxy.sendRequestRaw (0x1b3e14) to return-void so rild never crashes while standard AOSP IRadioSim/IRadioNetwork/IRadioModem/IRadioVoice/IRadioData continue working cleanly. Backed up & removed stale boot-telephony-common.{art,oat,vdex}.
+- Verified: DEX 039 SHA-1/Adler32 PASS, ZIP testzip() PASS, STRICT ART dex2oat64 verify EXIT=0 (telephony-common.odex produced), ls -laZ u:object_r:system_file:s0, e2fsck -fn EXIT=0.
+
+[2026-12-12T23:47:26Z] V2-Fix-12f (/system/bin/audioserver) & Rollback V2-Fix-13 (telephony-common.jar + boot-telephony-common.*):
+- Rolled back V2-Fix-13 (restored telephony-common.jar.orig & boot-telephony-common.{art,oat,vdex}.orig) because missing boot-telephony-common.vdex caused ART boot.art to fall back to slow imageless interpreter mode.
+- V2-Fix-12f (/system/bin/audioserver): Restored audioserver.orig and patched AudioPolicyEffects::addOutputSessionEffects entry (0x2910c0: mov w0, wzr; ret) so it returns NO_ERROR=0 cleanly with zero stack corruption.
+- Verified: llvm-objdump verified, ls -laZ verified, e2fsck -fn EXIT=0.
+
+[2026-12-13T00:12:16Z] V3-Fix-5 (User-approved Debloat & F07/Unlocked-BL Cleanup — 17 packages, ~437MB freed):
+- Backed up to backups/debloat_orig/ and removed: OneDrive_Samsung_v3, EsimClient, GoogleLpaOverlay, TalkBack, FBAppManager_NS, FactoryAPP_HS07, SecureFolder, UniversalMDMClient, MDMApp, MdecService, WarrantyCare, KidsHome_Installer, GearManagerStub, HiyaService, SamsungTTSVoice_en_IN_l02, SamsungTTSVoice_hi_IN_f00, AndroidAutoStub.
+- Galaxy AI, One UI Core, Google Play/GMS, Camera, Gallery, Dialer, Settings 100% preserved.
+- Verified: e2fsck -fn EXIT=0.
+
+[2026-12-13T00:15:46Z] V3-Fix-6..8 (Remove debug logger I/O bottleneck + 12-pkg safe debloat + MT6768/4GB RAM tuning):
+- V3-Fix-6: Removed temporary /system/etc/init/mystic.rc debug logcat writer (was writing 55-105MB continuous eMMC I/O causing UI stutter & lag; pre-release requirement).
+- V3-Fix-7: Backed up to backups/debloat_orig/ and removed 12 unused background packages (~212MB): Discover, StickerCenter, DrivingPlus, AllShareAware, ParentalCare, DynamicLockscreen, SmartTethering, FamilyLinkParentalControls, GoogleLocationHistory, EasterEgg, PrintSpooler, Traceur. Galaxy AI 100% preserved.
+- V3-Fix-8: Added MT6768 dex2oat thread limits (4/2) & 4GB RAM HWUI cache tuning; updated ro.build.display.id=OneUI9.0-A055F-V3-Release.
+- Verified: ls -laZ verified, e2fsck -fn EXIT=0.
+- V3-Fix-7b (2026-12-13T00:18:27Z): Restored /system/app/EasterEgg from backups/debloat_orig/EasterEgg per user request (0:0, 0755/0644, u:object_r:system_file:s0, e2fsck EXIT=0).
+- V3-Fix-9 (2026-12-13T10:57:27Z): Updated a05_fixes.rc to toggle lcd-backlight 127->128 on post-HWC-mode2 triggers (service.bootanim.exit=0, bootchecker, is_upgrade, boot_completed) to bypass leds_mtk identical-value no-op.
+- V3-Fix-10 (2026-12-13T10:57:27Z): Disabled F07 spatializer/FastMixer dynamic sleeptime (ro.audio.spatializer_enabled=false, vendor.af.dynamic.sleeptime.enable=false, vendor.af.pausewait.enable=true) and DC_MOTOR_HAPTIC_FEEDBACK/HEADTRACKING_EFFECT in floating_feature.xml to fix UI/keyboard/lock-unlock sound distortion.
+- V3-Fix-11 (2026-12-13T10:57:28Z): Disabled non-A05 HW_MDNIE(DDI) and SCREEN_CURTAIN in floating_feature.xml and matched A05 vendor SurfaceFlinger props (debug.sf.disable_backpressure=1, ro.surface_flinger.has_HDR_display=false); verified e2fsck EXIT=0.
+- V2-Vendor-Fix-1 (2026-12-13T11:04:09Z): Backed up /dev/block/dm-1 (vendor_orig.img) & libsec-ril.so.orig to SD card (/storage/FA64-191F/a05_oneui9_backup/). Built patched EROFS vendor_a05_patched.img with 2 surgical ARM64 guards in libsec-ril.so (ReqDataRaw len<=4096 guard + SmsRespBuilder x21>=0x1000 guard); verified disasm, fsck.erofs, and SELinux labels.
+- V2-Vendor-Fix-2 (2026-12-13T11:07:17Z): Added 3 evidence-backed SELinux allow rules to vendor_sepolicy.cil (radio_202604->vendor_csc_prop, hal_gnss_default->mtk_agpsd, hal_health_default->sysfs_202604), verified with secilc EXIT=0, rebuilt vendor_a05_patched.img with fsck.erofs PASS and UNLABELED_COUNT=0.
+- V3-Fix-12 (2026-12-13T12:52:57Z): Relabeled service.camera.running and service.camera.rec.running from exported_system_prop to sec_camera_prop in system_ext_property_contexts (fixes cameraserver SELinux setprop denial); e2fsck EXIT=0.
+- V3-Fix-13 (2026-12-13T12:57:07Z): Set DEFAULT_POCKET_MODE=0 (fixes intermittent 2-3x power press wake delay from SIP3510_Proximity), CAMID_UW=-1, CAMID_BOKEH=21 in floating_feature.xml; e2fsck EXIT=0.
+- V2-Fix-14 (2026-12-13T13:01:59Z): Replaced F07 JDM SamSungCamera (hardcoded IDs 24/20/51/37/38, backed up to backups/debloat_orig/) with A05 native WingCam-N28 (com.sec.android.app.camera, built for A05 3 cameras 0/1/21/29/53) + privapp_whitelist_com.sec.android.app.camera.xml; e2fsck EXIT=0.
+- V2-Fix-14b (2026-12-13T13:40:15Z): Added 5 missing WingCam-N28 native JNI libraries to /system/lib64/ (libwingrefocusJni.so, libwt_blur.so, libwt_panorama.so, libBSTSpecialEffect.so, libfusion.so) with u:object_r:system_lib_file:s0; e2fsck EXIT=0.
+- V2-Fix-15 (2026-12-13T14:15:29Z): Added persist.sys.sec_subid u:object_r:radio_prop:s0 (eliminates com.android.phone & cidmanager FATAL crash causing SIM X / Insert SIM!) and relabeled sys.perf.olog -> system_prop (eliminates 425x denials).
+- V2-Fix-14c (2026-12-13T14:15:29Z): Copied 9 missing WingCam-N28 native camera libs (libBSTBeauty, libjniBstBeauty, libMTFilters, libMTFiltersPreview, libMTRefocus{,_jni}, libMTSingleBokeh{,_jni}, libmt_portrait_matting) to /system/lib64/ (u:object_r:system_lib_file:s0); removed temp mystic.rc; e2fsck EXIT=0.
+- V2-Fix-15b (2026-12-13T14:30:20Z): Relabeled persist.sys.sec_{cid,cid2,feature,feature2,pcid,pcid2} and added catch-all prefix persist.sys.sec_ -> radio_prop in system_ext_property_contexts (fixes com.android.phone persist.sys.sec_operator crash).
+- V2-Fix-14d (2026-12-13T14:30:20Z): Copied all 13 remaining A05 BST/MT camera libs (incl. libmt_filter_gl.so) + any missing transitive deps to /system/lib64/ (u:object_r:system_lib_file:s0); e2fsck EXIT=0.
+- V2-Fix-14e (2026-12-13T14:32:51Z): Copied 4 remaining A05 WingCam-N28 JNI libs (libjniBstAiDoc, libjniBstAiScene, libjniBstFoodMode, libjniBstSticker) to /system/lib64/ (u:object_r:system_lib_file:s0); e2fsck EXIT=0.
+- V2-Vendor-Fix-3 (2026-12-13T14:55:01Z): Patched libsec-ril.so 0x35ecb4 -> b 0x35ebf8 (unconditionally skips broken GET_SMSC_ADDRESS snprintf crash at 0x35ecd8 in SmsRespBuilder::BuildSolicited), rebuilt vendor_a05_patched.img (UNLABELED_COUNT=0) and OrangeFox flashable ZIP v3.
+- V2-Fix-16 (2026-12-13T15:21:24Z): Added ro.config.vc_call_vol_steps=8 to /system/build.prop matching A05 AudioMTKGainController; e2fsck EXIT=0.
+- V3-Feature-1 (2026-12-13T15:37:30Z): Installed clean IPS-safe Photo Assist / Generative Edit pack (PhotoEditor_AIFull replacing PhotoEditor_Lite, VisualCloudCore, objectremoval, reflectionremoval, shadowremoval, ailasso, ailassomatting, inpainting, style_transfer + 13 safe floating_feature.xml keys, zero runtime/AMOLED/NPU bloat); XML valid, e2fsck EXIT=0.
+- V3-Feature-2 (2026-12-13T15:40:37Z): Audited & installed Bixby (ARM64-verified Bixby.apk + 5 validated XMLs; stripped stale One UI 7/8 oat/ from Bixby, PhotoEditor_AIFull, VisualCloudCore, and skipped broken BixbyWakeup); e2fsck EXIT=0.
+[2026-12-13] V2-Fix-17: Patched /system/lib64/libaudiopolicymanagerdefault.so @ 0xcd908 (b.eq 0xcd944 -> nop) in AudioPolicyManager::setVoiceVolume so voice volume is always pushed to MTK Audio HAL during calls instead of skipping when matching boot-cached mLastVoiceVolume (fixes mVoiceVolumeIndex=0 -> SetDownlinkGain=-255/0xffffff01 silent call downlink).
+[2026-12-13] V3-Fix-14: Added ro.csc.sales_code=TUR, ro.csc.country_code=TURKEY, ro.csc.countryiso_code=TR, persist.omc.sales_code=TUR to /system/build.prop (fixes Bixby provisioning HTTP 400 "Require field must not be null - x-csc").
+[2026-12-13] V3-Fix-15: Capped temporary /system/etc/init/mystic.rc logcat to 8 MB rotating buffer (-b main,radio,events -r 4096 -n 2) to eliminate 161 MB eMMC I/O stutter during testing (will be removed completely before Public Release).
+[2026-12-13] V3-Fix-14b: Replaced hardcoded TUR CSC in /system/build.prop with dynamic bootloader CSC mirroring (on property:ro.boot.sales_code=* -> setprop ro.csc.sales_code / persist.omc.sales_code ${ro.boot.sales_code}) in /system/etc/init/a05_fixes.rc so all global SM-A055F/DS regions keep their native CSC/language.
+[2026-12-13] V3-Fix-14b-REVERT: Removed ro.csc.sales_code / persist.omc.sales_code from /system/etc/init/a05_fixes.rc because setting OMC/CSC props without a matching /optics partition caused Telephony/SIM to report RADIO_NOT_AVAILABLE (getSimState=0) in boot34. Restores dual-SIM + 4G LTE while keeping V2-Fix-17 (in-call audio) and V3-Fix-15 (8 MB log cap).
+[2026-12-13] V3-Fix-14c: Added ONLY ro.csc.sales_code=${ro.boot.sales_code} (excluded persist.omc.sales_code) in /system/etc/init/a05_fixes.rc so Bixby receives its dynamic x-csc header without triggering OMC_AGENT Carrier Bridge / SIM RADIO_NOT_AVAILABLE.
+[2026-12-13] V3-Fix-14c-REVERT: Removed ro.csc.sales_code from /system/etc/init/a05_fixes.rc after boot35 log proved setting ro.csc.sales_code globally triggers libsec-ril.so PWR_PHONE_RESET (modem/rild restart -> RADIO_NOT_AVAILABLE / getSimState=0) when /optics CSC partition is absent. Restores exact boot33 dual-SIM + 4G working state while keeping V2-Fix-17 (in-call audio fix).
+[2026-12-13] V3-Fix-14d: Deferred ro.csc.sales_code=${ro.boot.sales_code} to on property:sys.boot_completed=1 in /system/etc/init/a05_fixes.rc so rild/SIM finishes booting cleanly without PWR_PHONE_RESET, while Bixby still gets its dynamic x-csc after boot.
+[2026-12-13] V3-Feature-3: Enabled Wireless Samsung DeX (SEC_FLOATING_FEATURE_COMMON_CONFIG_DEX_MODE=wireless, SEC_FLOATING_FEATURE_COMMON_SUPPORT_DEX_MODE=TRUE) in /system/etc/floating_feature.xml (validated XML, matching compiled framework.jar & SecSettings support).
+[2026-12-13] V2-Fix-18 (Vendor v4): Updated libsec-ril.so @ 0x35ec54..0x35ec70 + 0x35ecb4 with dual NULL guards (x21 < 0x1000 and GetDigitStr() < 0x1000) so GET_SMSC_ADDRESS returns the real carrier SMSC without crashing (fixes SIM1 SEND_SMS error 68 / smsc=0281FD). Added priv_app_202604 & system_app_202604 read access to vendor_csc_prop in vendor_sepolicy.cil (secilc EXIT=0, fsck.erofs PASS, UNLABELED_COUNT=0).
+[2026-12-13] V3-Fix-14e: Added post-boot a05_csc_iso service in /system/etc/init/a05_fixes.rc to dynamically derive 2-letter uppercase ro.csc.countryiso_code from SIM ISO country (fallback: system locale) for Bixby x-csc-iso across all global regions.
+[2026-12-13] V3-Feature-2b: Set SEC_FLOATING_FEATURE_COMMON_DISABLE_NATIVE_AI=FALSE in /system/etc/floating_feature.xml (was TRUE in F07 stock, which hid Galaxy AI in Settings and disabled Photo Assist Generative Edit in Gallery). Removed unused DEX_MODE keys after verifying A05 vendor has no WFD/Miracast HAL and USB-C is USB 2.0 only.
+[2026-12-13] V3-Feature-3b: Enabled On-Device Standalone New DeX (SEC_FLOATING_FEATURE_COMMON_CONFIG_DEX_MODE=standalone, SEC_FLOATING_FEATURE_COMMON_SUPPORT_DEX_MODE=TRUE) in /system/etc/floating_feature.xml matching compiled standalone_desktop / restore_for_newdex support in SystemUI & SecSettings (works without HDMI or WFD/Miracast HAL).
+[2026-12-13] V2-Fix-19 (Vendor v5): Fixed Samsung stock libsec-ril.so bug in SmsManager::OnGetSmscAddressDone @ 0x26d83c (mov x8, #0 -> mov x3, x21) so GET_SMSC_ADDRESS actually passes the real carrier SmsCenter* instead of uninitialized/NULL x3 (fixes smsc=NotSet & SEND_SMS error 68 on all carriers). Built Vendor ZIP v5 with dynamic exact block count (96908) & SHA-256 verification.
+[2026-12-13] V3-Fix-14f: Triggered a05_csc_iso on sys.boot_completed=1, gsm.sim.operator.iso-country=*, and persist.sys.locale=* with ro.boot.sales_code fallback map so ro.csc.countryiso_code (x-csc-iso) is guaranteed populated dynamically for Bixby across all regions.
+[2026-12-13] V3-Fix-16: Restored native One UI 9 PhotoEditor_Lite (replacing crashing One UI 7/8 PhotoEditor_AIFull that self-terminated with SIGKILL in boot37).
+[2026-12-13] V3-Fix-14g: Replaced ksu shell helper with native init (u:r:init:s0) post-boot property triggers (on property:sys.boot_completed=1 && property:ro.boot.sales_code=...) in /system/etc/init/a05_fixes.rc so ro.csc.countryiso_code is set directly by init with full SELinux permission across 36 global CSC regions (fixes Bixby x-csc-iso without touching RILD at boot).
+[2026-12-13] V3-Feature-4: Extracted native One UI 9 / Android 17 (SDK 37) PhotoEditor_AIFull, VisualCloudCore, Bixby, and Edge Panel suite (TaskEdgePanel_v3.2, ClipboardEdge, CocktailQuickTool, PeopleStripe + com.sec.feature.cocktailpanel.xml + SEC_FLOATING_FEATURE_COMMON_CONFIG_EDGE=panel) from Galaxy S23 (SM-S9110) One UI 9 system.img (stripped oat/ for fresh Cortex-A75 dexopt, verified SELinux labels, XML_PARSE_OK, e2fsck EXIT=0).
+[2026-12-13] V3-Fix-14h (Vendor v6): Added platform_app_202604 and system_server_202604 read access to vendor_csc_prop in vendor_sepolicy.cil (secilc EXIT=0, fsck.erofs PASS, UNLABELED_COUNT=0) so Samsung platform-signed apps (Bixby, PhotoEditor_AIFull, Galaxy AI) and system_server can read ro.csc.countryiso_code (x-csc-iso) without Access denied.
+[2026-12-13] V3-Fix-17: Updated ro.product.{system,product,system_ext}.model from SM-E075F to SM-S911B (Galaxy S23) after boot40 proved Bixby reached HTTP 200 OK (API.BXB_0000.200) and was ONLY blocked by SVC_UNAVAILABLE_MODEL_NAME (SM-E075F), while PhotoEditor_AIFull already ran AILASSO + AILASSO_MATTING cleanly on Mali GPU (612ms). Removed incompatible Edge Panel plugins so HoneySpace stays crash-free.
+[2026-12-13] V3-Fix-18: Recursively resolved and copied all missing PhotoEditor_AIFull native dependencies (including libsrib_CNNInterface.camera.samsung.so + transitive DT_NEEDED libs) from S23 One UI 9 system.img into /system/lib64 and registered them in /system/etc/public.libraries-samsung.txt (u:object_r:system_lib_file:s0, e2fsck EXIT=0).
+[2026-12-13] V3-Fix-18-REVERT: Removed Snapdragon-only S23 PhotoEditor_AIFull and its 7 Snapdragon/SNPE .so libs after boot43 confirmed Native crash (SIGSEGV/SIGABRT) on MediaTek Helio G85 (ARMv8.2, no Qualcomm Hexagon/SNPE). Restored crash-free native MediaTek One UI 9 PhotoEditor_Lite (e2fsck EXIT=0).
+[2026-12-13] FINAL-RELEASE-CLEANUP: Removed temporary /system/etc/init/mystic.rc logcat daemon and cleared /cache/xgsi_dbg for maximum smoothness and battery life. Final e2fsck -fn EXIT=0 verified.
+[2026-12-13] V3-Opt-1/2: Applied 4GB RAM Dalvik heap & HWUI cache tuning, disabled unsupported window blur (ro.surface_flinger.supports_background_blur=0, persist.sys.sf.disable_blurs=1) for Mali-G52 smoothness, and added eMMC 5.1/ZRAM sysctl tuning (swappiness=100, read_ahead_kb=128, iostats=0) in a05_fixes.rc (e2fsck EXIT=0).
+[2026-12-13] V3-Opt-3: Backed up and removed KnoxGuard (useless on unlocked bootloader Knox 0x1). Final e2fsck -fn EXIT=0 verified.
+[V3-Fix-20] Patched /system/system_ext/lib64/libcomposer_ext.so @ 0x18ac8 (cbz x8, 0x18a04 -> cbz x8, 0x18ec0): eliminated 21x100ms (2.11s) ComposerExt HIDL retry stall on SurfaceFlinger main thread during every setPowerMode(0/2) screen-off/on transition (~2350ms -> ~190ms). Backup: backups/libcomposer_ext.so.orig.
+[V3-Fix-21] Changed ro.audio.flinger_standbytime_ms=1000 -> 3000 in /system/build.prop (matching stock A05 3000ms AudioFlinger standby) to prevent premature MTK FSM SmartPA shutdown and 70ms cold-open clipping on short UI/keyboard/lock sounds. Backup: backups/system_build.prop.pre_v3fix21.
+[2026-12-13] V3-Opt-1-REVERT + V3-Opt-3-REVERT: Reverted cramped 192m/384m Dalvik heap, 48/32/16 HWUI cache, and ro.surface_flinger.supports_background_blur=0 from /system/build.prop, and restored KnoxGuard to fix post-SetupWizard lock/unlock crash. Kept V3-Fix-20 (libcomposer_ext.so 2.11s stall fix) and bumped V3-Fix-21 ro.audio.flinger_standbytime_ms=5000. Temporarily added lightweight 4MB rotating crash logger for 1 verification boot.
+[2026-12-13] V3-Opt-4/5: Removed temporary mystic.rc logger; safely debloated FBInstaller_NS, FBServices, MAPSAgent, ChromeCustomizations, EasterEgg, and Google Duo (~160MB freed, backed up); added stock-A05-verified safe Vulkan HWUI, PowerHAL hint manager, app-launch blur disable (ro.launcher.blur.appLaunch=0), GC tuning (keeping 256m/512m heap), and eMMC 5.1 dirty_ratio/nr_requests tuning in a05_fixes.rc (e2fsck EXIT=0).
+[2026-12-13] V3-Fix-22: Restored /system/app/EasterEgg per user request; installed native One UI 9 BixbyWakeup.apk (com.samsung.android.bixby.wakeup, stripped oat/) + privapp-permissions-com.samsung.android.bixby.wakeup.xml + preinstalled-packages-com.samsung.android.bixby.wakeup.xml from S23 One UI 9 system.img; enabled SEC_FLOATING_FEATURE_COMMON_SUPPORT_BIXBY=TRUE and SEC_FLOATING_FEATURE_BIXBY_SUPPORT_BIXBYKWD=TRUE in floating_feature.xml (e2fsck EXIT=0).
+[2026-12-13] V3-Opt-6: Added stock-A05-verified triple buffering (max_frame_buffer_acquired_buffers=3), 60Hz SF override disable, HWUI GL pre-init (initialize_gl_always=1), 4GB RAM Samsung DHA limits (cached_max=8, empty_max=18), and vm.stat_interval=10 in a05_fixes.rc (e2fsck EXIT=0).

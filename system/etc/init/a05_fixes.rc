@@ -1,0 +1,101 @@
+# Galaxy A05 (a05m): Force LCD backlight hardware refresh after HWC mode:2 & tune 2.75GB ZRAM
+# Note: leds_mtk skips identical values (128->128), so toggling 127->128 forces a real hardware write.
+on property:service.bootanim.exit=0
+    write /sys/class/leds/lcd-backlight/brightness 127
+    write /sys/class/leds/lcd-backlight/brightness 128
+
+on property:init.svc.bootchecker=running
+    write /sys/class/leds/lcd-backlight/brightness 127
+    write /sys/class/leds/lcd-backlight/brightness 128
+
+on property:sys.boot.is_upgrade=*
+    write /sys/class/leds/lcd-backlight/brightness 127
+    write /sys/class/leds/lcd-backlight/brightness 128
+
+on property:sys.boot_completed=1
+    write /sys/class/leds/lcd-backlight/brightness 127
+    write /sys/class/leds/lcd-backlight/brightness 128
+    write /proc/sys/vm/page-cluster 0
+    write /proc/sys/vm/swappiness 100
+    write /proc/sys/vm/vfs_cache_pressure 100
+    write /sys/block/mmcblk0/queue/read_ahead_kb 128
+    write /sys/block/mmcblk0/queue/iostats 0
+    write /proc/sys/vm/dirty_ratio 15
+    write /proc/sys/vm/dirty_background_ratio 5
+    write /proc/sys/vm/stat_interval 10
+    write /sys/block/mmcblk0/queue/nr_requests 64
+    setprop ro.csc.sales_code ${ro.boot.sales_code}
+
+# A05 V3-Fix-14g: Native init (u:r:init:s0) dynamic countryiso_code after boot for Bixby x-csc-iso (zero RILD impact)
+on property:sys.boot_completed=1 && property:ro.boot.sales_code=TUR
+    setprop ro.csc.countryiso_code TR
+on property:sys.boot_completed=1 && property:ro.boot.sales_code=EUX
+    setprop ro.csc.countryiso_code DE
+on property:sys.boot_completed=1 && property:ro.boot.sales_code=DBT
+    setprop ro.csc.countryiso_code DE
+on property:sys.boot_completed=1 && property:ro.boot.sales_code=INS
+    setprop ro.csc.countryiso_code IN
+on property:sys.boot_completed=1 && property:ro.boot.sales_code=INU
+    setprop ro.csc.countryiso_code IN
+on property:sys.boot_completed=1 && property:ro.boot.sales_code=XSG
+    setprop ro.csc.countryiso_code AE
+on property:sys.boot_completed=1 && property:ro.boot.sales_code=XID
+    setprop ro.csc.countryiso_code ID
+on property:sys.boot_completed=1 && property:ro.boot.sales_code=THL
+    setprop ro.csc.countryiso_code TH
+on property:sys.boot_completed=1 && property:ro.boot.sales_code=XXV
+    setprop ro.csc.countryiso_code VN
+on property:sys.boot_completed=1 && property:ro.boot.sales_code=ZTO
+    setprop ro.csc.countryiso_code BR
+on property:sys.boot_completed=1 && property:ro.boot.sales_code=TPA
+    setprop ro.csc.countryiso_code PA
+on property:sys.boot_completed=1 && property:ro.boot.sales_code=XAA
+    setprop ro.csc.countryiso_code US
+on property:sys.boot_completed=1 && property:ro.boot.sales_code=BTU
+    setprop ro.csc.countryiso_code GB
+on property:sys.boot_completed=1 && property:ro.boot.sales_code=KOO
+    setprop ro.csc.countryiso_code KR
+on property:sys.boot_completed=1 && property:ro.boot.sales_code=XSA
+    setprop ro.csc.countryiso_code AU
+on property:sys.boot_completed=1 && property:ro.boot.sales_code=MID
+    setprop ro.csc.countryiso_code IQ
+on property:sys.boot_completed=1 && property:ro.boot.sales_code=EGY
+    setprop ro.csc.countryiso_code EG
+on property:sys.boot_completed=1 && property:ro.boot.sales_code=KSA
+    setprop ro.csc.countryiso_code SA
+on property:sys.boot_completed=1 && property:ro.boot.sales_code=SER
+    setprop ro.csc.countryiso_code RU
+on property:sys.boot_completed=1 && property:ro.boot.sales_code=SEK
+    setprop ro.csc.countryiso_code UA
+on property:sys.boot_completed=1 && property:ro.boot.sales_code=XFE
+    setprop ro.csc.countryiso_code ZA
+on property:sys.boot_completed=1 && property:ro.boot.sales_code=PAK
+    setprop ro.csc.countryiso_code PK
+on property:sys.boot_completed=1 && property:ro.boot.sales_code=BKD
+    setprop ro.csc.countryiso_code BD
+on property:sys.boot_completed=1 && property:ro.boot.sales_code=MXO
+    setprop ro.csc.countryiso_code MX
+on property:sys.boot_completed=1 && property:ro.boot.sales_code=ARO
+    setprop ro.csc.countryiso_code AR
+on property:sys.boot_completed=1 && property:ro.boot.sales_code=CHO
+    setprop ro.csc.countryiso_code CL
+on property:sys.boot_completed=1 && property:ro.boot.sales_code=COO
+    setprop ro.csc.countryiso_code CO
+on property:sys.boot_completed=1 && property:ro.boot.sales_code=PEO
+    setprop ro.csc.countryiso_code PE
+on property:sys.boot_completed=1 && property:ro.boot.sales_code=XME
+    setprop ro.csc.countryiso_code MY
+on property:sys.boot_completed=1 && property:ro.boot.sales_code=XTC
+    setprop ro.csc.countryiso_code PH
+on property:sys.boot_completed=1 && property:ro.boot.sales_code=XSP
+    setprop ro.csc.countryiso_code SG
+on property:sys.boot_completed=1 && property:ro.boot.sales_code=BRI
+    setprop ro.csc.countryiso_code TW
+on property:sys.boot_completed=1 && property:ro.boot.sales_code=XEF
+    setprop ro.csc.countryiso_code FR
+on property:sys.boot_completed=1 && property:ro.boot.sales_code=ITV
+    setprop ro.csc.countryiso_code IT
+on property:sys.boot_completed=1 && property:ro.boot.sales_code=PHE
+    setprop ro.csc.countryiso_code ES
+on property:sys.boot_completed=1 && property:ro.boot.sales_code=XEO
+    setprop ro.csc.countryiso_code PL

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Exact Galaxy A05 (SM-A055F / a05m, 720x1600 @ 300dpi) U-notch display cutout -->
+    <string name="config_mainBuiltInDisplayCutout" translatable="false">M 0,0 H -25.6 V 35.2 H 25.6 V 0 H 0 Z @dp</string>
+    <string name="config_mainBuiltInDisplayCutoutRectApproximation" translatable="false">M 0,0 H -25.6 V 35.2 H 25.6 V 0 H 0 Z @dp</string>
+    <bool name="config_fillMainBuiltInDisplayCutout">false</bool>
+    <dimen name="status_bar_height_portrait">70px</dimen>
+    <dimen name="status_bar_height_default">37.33333dp</dimen>
+    <dimen name="status_bar_camera_top_margin">4px</dimen>
+    <dimen name="status_bar_indicator_corner_padding">45px</dimen>
+
+    <!-- Bottom navigation bar (Galaxy A05 has no hardware nav keys) -->
+    <bool name="config_showNavigationBar">true</bool>
+
+    <!-- Galaxy A05 (MT6768 / MT6358 accdet) 3.5mm headset jack via /dev/input/event* -->
+    <bool name="config_useDevInputEventForAudioJack">true</bool>
+
+    <!-- IMS (VoLTE & VoWiFi) carrier availability -->
+    <bool name="config_device_volte_available">true</bool>
+    <bool name="config_device_wfc_ims_available">true</bool>
+    <bool name="config_allow_ussd_over_ims">true</bool>
+    <bool name="config_switch_phone_on_voice_reg_state_change">false</bool>
+    <bool name="config_unplugTurnsOnScreen">true</bool>
+
+    <!-- IPS LCD-safe Always On Display (default OFF; visible dim backlight when user enables AOD / Tap-to-show) -->
+    <bool name="config_dozeAlwaysOnDisplayAvailable">true</bool>
+    <bool name="config_dozeAlwaysOnEnabled">false</bool>
+    <bool name="config_dozeAfterScreenOffByDefault">true</bool>
+    <bool name="config_powerDecoupleAutoSuspendModeFromDisplay">true</bool>
+    <bool name="config_powerDecoupleInteractiveModeFromDisplay">true</bool>
+    <integer name="config_screenBrightnessDoze">15</integer>
+    <integer-array name="config_aodBrightnessValues">
+        <item>2</item>
+        <item>20</item>
+        <item>40</item>
+        <item>60</item>
+    </integer-array>
+    <integer-array name="config_autoBrightnessLevels_doze">
+        <item>10</item>
+        <item>50</item>
+        <item>500</item>
+        <item>2000</item>
+    </integer-array>
+    <array name="config_autoBrightnessDisplayValuesNits_doze">
+        <item>10.0</item>
+        <item>20.0</item>
+        <item>40.0</item>
+        <item>60.0</item>
+        <item>60.0</item>
+    </array>
+</resources>

@@ -5,3 +5,7 @@ ec322febc3dd12b7429ccb666a94e462d45aab7e4e93fdb50990b3eec4f036d5  /storage/FA64-
 84a710f66933146715de3c93f88600bc5986072fb000ce456566ddf1d961e077  /data/media/0/a05_oneui9_work/release_v1/odm.img
 b0f7699482ca30d695c55c9ce7b043944da0c0a99c46873d5b8e5fffad9b983d  /data/media/0/a05_oneui9_work/release_v1/odm_dlkm.img
 01b7fa0b1eb8a18c3cca9a19c0809116d79ab1835fd6a51cded8fdf1b91f3281  /data/media/0/a05_oneui9_work/OneUI9_0_A055F_AllInOne_V1.zip
+# V2 Patched Raw Partition Images (Unpacked, Ready for DSU / Fastbootd / PC Packaging)
+a3e8462a57a2debe72ed7da25e3348029a59f3a20ff1e17483c4c6f89f7b85f2  a05_oneui9_v2_work/extracted/images/system.img
+32c3a3e9f78de55fde253f9b5f214320710995b57664ce75bf32f9ed897f0461  a05_oneui9_v2_work/extracted/images/vendor.img
+ce2e8751c4be15e872f685cc068c310b0cf2fc922786166d1c8cefc2be34c643  /storage/FF3D-FE40/ROM/OneUI9_0_A055F_V2_UN1CA.zip

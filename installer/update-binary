@@ -17,8 +17,8 @@ abort() {
 }
 
 ui_print "=============================================="
-ui_print "  Galaxy A05 (SM-A055F/DS) One UI 9.0 V1 AIO  "
-ui_print "  Android 17 (SDK 37) + Kernel 6.6.163 + V6   "
+ui_print "  Galaxy A05 (SM-A055F/DS) One UI 9.0 V2 AIO  "
+ui_print "  Android 17 (SDK 37) + Kernel 6.6.163 + V7   "
 ui_print "=============================================="
 
 # 1. Strict device verification (a05m / SM-A055F ONLY!)
@@ -88,7 +88,7 @@ done
 
 ui_print "- Creating One UI 9.0 dynamic partitions in super..."
 "$LP" create system 8569982976 || abort "Cannot create system (8569982976 B)"
-"$LP" create vendor 396935168 || abort "Cannot create vendor (396935168 B)"
+"$LP" create vendor 414195712 || abort "Cannot create vendor (414195712 B)"
 "$LP" create vendor_dlkm 11735040 || abort "Cannot create vendor_dlkm"
 "$LP" create system_dlkm 6619136 || abort "Cannot create system_dlkm"
 "$LP" create odm 749568 || abort "Cannot create odm"
@@ -107,7 +107,7 @@ flash_raw_img images/vendor_boot.img /dev/block/by-name/vendor_boot 16384 2b6628
 flash_raw_img images/vendor_dlkm.img /dev/block/mapper/vendor_dlkm 2865 827f81401aa627490019a82e1b3e3f70aba96b621ddacd08835a384bab781025 "vendor_dlkm"
 flash_raw_img images/system_dlkm.img /dev/block/mapper/system_dlkm 1616 4619576ebc4305bf27d39c255431a91020bc0c63cdb8120ba984b66aa857a1a1 "system_dlkm"
 
-# 6. Flash matching ODM + Patched Vendor v6
+# 6. Flash matching ODM + Patched Vendor v7
 flash_raw_img images/odm.img /dev/block/mapper/odm 183 84a710f66933146715de3c93f88600bc5986072fb000ce456566ddf1d961e077 "odm (A055FXXSHDZF1)"
 flash_raw_img images/odm_dlkm.img /dev/block/mapper/odm_dlkm 85 b0f7699482ca30d695c55c9ce7b043944da0c0a99c46873d5b8e5fffad9b983d "odm_dlkm (A055FXXSHDZF1)"
 flash_raw_img images/vendor.img /dev/block/mapper/vendor 96908 d66fd30c44d06a26c3c47c90b7f3597322a229965bf1ae10d4d8426011a446a4 "vendor (Patched v6)"
@@ -117,7 +117,7 @@ ui_print "- Flashing One UI 9.0 system (8.57 GB, streaming xz -> super)..."
 ui_print "  Please wait 2-4 minutes, do NOT turn off your phone!"
 ( unzip -p "$ZIPFILE" images/system.img.xz.00; unzip -p "$ZIPFILE" images/system.img.xz.01 ) | "$BB" xz -dc | "$BB" dd of=/dev/block/mapper/system bs=4096 2>/dev/null || abort "System stream write failed!"
 sync
-verify_block_sha /dev/block/mapper/system 2092281 285c92a52dfd6e5290d3bb0c06edd92cfcf0dce370aa92e31a276953c6afeac1 "system (One UI 9.0)"
+verify_block_sha /dev/block/mapper/system 2092281 a3e8462a57a2debe72ed7da25e3348029a59f3a20ff1e17483c4c6f89f7b85f2 "system (One UI 9.0 V2)"
 
 rm -rf "$TMPDIR"
 ui_print "=============================================="
